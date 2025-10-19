@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Catálogo de Cursos Gratuitos</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+  <meta name="description" content="Catálogo de cursos online gratuitos em tecnologia, dados, UX, IA e mais." />
+  <style>
+    :root{--brand:#0d6efd}
+    body{background:#0b1020; color:#fff}
+    .navbar, .offcanvas{background:linear-gradient(180deg,#0e1330,#0b1020)}
+    .card{background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); color:#fff;}
+    .card:hover{transform:translateY(-3px); transition:.2s ease; box-shadow:0 10px 24px rgba(0,0,0,.25)}
+    .badge-soft{background:rgba(13,110,253,.15); color:#c9dcff; border:1px solid rgba(13,110,253,.35)}
+    .filter-pill{background:rgba(255,255,255,.06); border:1px dashed rgba(255,255,255,.2)}
+    .form-control, .form-select{background:#0f1536; color:#fff; border-color:#212a55}
+    .form-control:focus, .form-select:focus{background:#0f1536; color:#fff; border-color:#3a56ff; box-shadow:0 0 0 .2rem rgba(58,86,255,.15)}
+    .link-muted{color:#cfd8ff}
+    .link-muted:hover{color:#fff}
+    .text-secondary{color:#fff !important}
+  </style>
+</head>
+<body>
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg navbar-dark sticky-top border-bottom border-primary-subtle">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="#"><i class="bi bi-mortarboard"></i> Catálogo de Cursos</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="nav">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
+          <li class="nav-item"><a class="nav-link" href="#sobre">Sobre</a></li>
+          <li class="nav-item"><a class="nav-link" href="#contato">Contato</a></li>
+          <li class="nav-item">
+            <button class="btn btn-outline-light btn-sm" data-bs-toggle="offcanvas" data-bs-target="#favCanvas">
+              <i class="bi bi-heart"></i> Favoritos <span class="badge text-bg-primary" id="favCount">0</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO / CONTROLES -->
+  <header class="py-5 border-bottom border-primary-subtle">
+    <div class="container">
+      <div class="row gy-4 align-items-center">
+        <div class="col-lg-6">
+          <h1 class="display-5 fw-bold">Encontre cursos <span class="text-primary">100% gratuitos</span></h1>
+          <p class="lead text-secondary">Tecnologia, dados, UX, IA e muito mais. Filtre por área, nível, duração e organize por relevância.</p>
+          <div class="d-flex gap-2 flex-wrap">
+            <span class="badge badge-soft">#Tecnologia</span>
+            <span class="badge badge-soft">#Programação</span>
+            <span class="badge badge-soft">#Dados</span>
+            <span class="badge badge-soft">#IA</span>
+            <span class="badge badge-soft">#UX/UI</span>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="row g-2">
+            <div class="col-12 col-md-6">
+              <input id="q" class="form-control form-control-lg" placeholder="Buscar por título, provedor, tags..." />
+            </div>
+            <div class="col-6 col-md-3">
+              <select id="cat" class="form-select form-select-lg">
+                <option value="">Todas as áreas</option>
+                <option>Programação</option>
+                <option>Dados</option>
+                <option>UX/UI</option>
+                <option>Infra/Cloud</option>
+                <option>IA/ML</option>
+                <option>Segurança</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-3">
+              <select id="lvl" class="form-select form-select-lg">
+                <option value="">Todos os níveis</option>
+                <option>Iniciante</option>
+                <option>Intermediário</option>
+                <option>Avançado</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-3">
+              <select id="dur" class="form-select">
+                <option value="">Qualquer duração</option>
+                <option value="0-5">Até 5h</option>
+                <option value="5-15">5–15h</option>
+                <option value="15-40">15–40h</option>
+                <option value="40-999">40h+</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-3">
+              <select id="sort" class="form-select">
+                <option value="relevance">Ordenar: Relevância</option>
+                <option value="title">Título (A–Z)</option>
+                <option value="rating">Avaliação</option>
+                <option value="duration">Duração</option>
+              </select>
+            </div>
+            <div class="col-12 col-md-6 d-grid d-md-block">
+              <button id="apply" class="btn btn-primary btn-lg"><i class="bi bi-funnel"></i> Aplicar filtros</button>
+              <button id="clear" class="btn btn-link link-light">Limpar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- PILLS ATIVAS -->
+  <section class="py-3">
+    <div class="container">
+      <div id="activeFilters" class="d-flex gap-2 flex-wrap"></div>
+    </div>
+  </section>
+
+  <!-- GRID DE CURSOS -->
+  <main class="py-4">
+    <div class="container">
+      <div id="resultsMeta" class="mb-3 small text-secondary"></div>
+      <div id="grid" class="row g-3"></div>
+      <nav class="mt-4">
+        <ul id="pager" class="pagination justify-content-center"></ul>
+      </nav>
+    </div>
+  </main>
+
+  <!-- SOBRE / CONTATO -->
+  <section class="py-5 border-top border-primary-subtle" id="sobre">
+    <div class="container">
+      <h2 class="h4 mb-3">Sobre o projeto</h2>
+      <p class="text-secondary mb-0">Projeto de extensão: acesso a cursos gratuitos em tecnologia. Versão pronta para GitHub Pages.</p>
+    </div>
+  </section>
+  <footer class="py-4 border-top border-primary-subtle" id="contato">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+      <span class="small text-secondary">Feito com <i class="bi bi-heart-fill text-danger"></i> em Bootstrap 5</span>
+      <a class="link-muted small" href="#">Política de Privacidade</a>
+    </div>
+  </footer>
+
+  <!-- OFFCANVAS FAVORITOS -->
+  <div class="offcanvas offcanvas-end text-bg-dark" tabindex="-1" id="favCanvas">
+    <div class="offcanvas-header">
+      <h5 class="offcanvas-title"><i class="bi bi-heart"></i> Favoritos</h5>
+      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body">
+      <div id="favList" class="vstack gap-3"></div>
+    </div>
+  </div>
+
+  <!-- MODAL DETALHES -->
+  <div class="modal fade" id="detailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content bg-dark text-light border border-primary-subtle">
+        <div class="modal-header">
+          <h5 class="modal-title" id="detailTitle"></h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-2"><span class="badge text-bg-primary me-2" id="detailCat"></span><span class="badge text-bg-secondary" id="detailLvl"></span></p>
+          <p class="mb-2" id="detailDesc"></p>
+          <p class="mb-2 small text-secondary" id="detailMeta"></p>
+          <div id="detailTags" class="d-flex gap-2 flex-wrap"></div>
+        </div>
+        <div class="modal-footer">
+          <a id="detailLink" href="#" target="_blank" rel="noopener" class="btn btn-primary"><i class="bi bi-box-arrow-up-right"></i> Acessar curso</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const COURSES = [
+      {id:1,title:"Algoritmos e Lógica de Programação",provider:"Fundação Bradesco",category:"Programação",level:"Iniciante",duration:15,lang:"PT-BR",url:"https://www.ev.org.br/",rating:4.7,tags:["lógica","algoritmos","iniciante"],desc:"Base sólida em lógica, fluxogramas e resolução de problemas."},
+      {id:2,title:"Introdução a HTML e CSS",provider:"Curso em Vídeo",category:"Programação",level:"Iniciante",duration:12,lang:"PT-BR",url:"https://www.cursoemvideo.com/",rating:4.8,tags:["front-end","html","css"],desc:"Crie páginas web responsivas do zero com boas práticas."},
+      {id:3,title:"JavaScript para Web",provider:"DIO",category:"Programação",level:"Intermediário",duration:18,lang:"PT-BR",url:"https://web.dio.me/",rating:4.5,tags:["javascript","dom","api"],desc:"Manipulação do DOM, fetch e integração com APIs."},
+      {id:4,title:"Git e GitHub Essencial",provider:"UFSC freeCodeCamp",category:"Programação",level:"Iniciante",duration:6,lang:"PT-BR",url:"https://www.freecodecamp.org/portuguese/",rating:4.9,tags:["git","controle de versão"],desc:"Fluxo básico, pull requests e colaboração."},
+      {id:5,title:"Python para Análise de Dados",provider:"Kaggle",category:"Dados",level:"Intermediário",duration:20,lang:"PT-BR",url:"https://www.kaggle.com/learn",rating:4.7,tags:["python","pandas","notebooks"],desc:"Pandas, limpeza de dados e notebooks práticos."},
+      {id:6,title:"SQL do Zero",provider:"Youtube/Hashtag",category:"Dados",level:"Iniciante",duration:8,lang:"PT-BR",url:"https://www.youtube.com/",rating:4.6,tags:["sql","joins","consultas"],desc:"Conceitos de SELECT, JOIN, GROUP BY e subconsultas."},
+      {id:7,title:"Power BI Fundamentos",provider:"Microsoft Learn",category:"Dados",level:"Iniciante",duration:10,lang:"PT-BR",url:"https://learn.microsoft.com/",rating:4.5,tags:["power bi","dashboards","dax"],desc:"ETL, modelagem e visualizações no Power BI."},
+      {id:8,title:"UX Design Básico",provider:"Google",category:"UX/UI",level:"Iniciante",duration:30,lang:"PT-BR",url:"https://grow.google/intl/pt/",rating:4.6,tags:["ux","pesquisa","prototipação"],desc:"Princípios de UX, testes com usuários e protótipos."},
+      {id:9,title:"Figma para Interfaces",provider:"Origamid",category:"UX/UI",level:"Intermediário",duration:9,lang:"PT-BR",url:"https://www.origamid.com/",rating:4.6,tags:["figma","ui","design"],desc:"Criação de componentes, auto layout e grids."},
+      {id:10,title:"Noções de Redes de Computadores",provider:"Cisco Networking Academy",category:"Infra/Cloud",level:"Iniciante",duration:20,lang:"PT-BR",url:"https://www.netacad.com/",rating:4.7,tags:["tcp/ip","switch","roteamento"],desc:"Fundamentos de redes, modelos e dispositivos."},
+      {id:11,title:"Linux Essentials",provider:"Linux Foundation",category:"Infra/Cloud",level:"Iniciante",duration:15,lang:"PT-BR",url:"https://training.linuxfoundation.org/",rating:4.4,tags:["linux","shell","permissões"],desc:"Comandos básicos, estrutura e permissões."},
+      {id:12,title:"AWS Cloud Practitioner",provider:"AWS Skill Builder (gratuito)",category:"Infra/Cloud",level:"Iniciante",duration:12,lang:"PT-BR",url:"https://skillbuilder.aws/",rating:4.6,tags:["aws","cloud","serviços"],desc:"Conceitos de nuvem, arquitetura e boas práticas."},
+      {id:13,title:"Introdução à IA Generativa",provider:"Google AI",category:"IA/ML",level:"Iniciante",duration:6,lang:"PT-BR",url:"https://ai.google/education/",rating:4.4,tags:["ia","gpt","ética"],desc:"Conceitos, casos de uso e responsabilidade."},
+      {id:14,title:"Machine Learning Básico",provider:"Coursera (audit)",category:"IA/ML",level:"Intermediário",duration:35,lang:"PT-BR",url:"https://www.coursera.org/",rating:4.7,tags:["ml","regressão","classificação"],desc:"Pipeline de ML, avaliação e algoritmos clássicos."},
+      {id:15,title:"Segurança da Informação",provider:"SENAI",category:"Segurança",level:"Iniciante",duration:10,lang:"PT-BR",url:"https://www.sp.senai.br/",rating:4.3,tags:["segurança","riscos","políticas"],desc:"Princípios de segurança, riscos e controles."},
+      {id:16,title:"OWASP Top 10",provider:"Youtube/Canal DevSec",category:"Segurança",level:"Intermediário",duration:7,lang:"PT-BR",url:"https://www.youtube.com/",rating:4.5,tags:["owasp","web","vulnerabilidades"],desc:"Principais vulnerabilidades web e mitigações."},
+      {id:17,title:"Java do Zero",provider:"Loiane",category:"Programação",level:"Iniciante",duration:25,lang:"PT-BR",url:"https://loiane.training/",rating:4.8,tags:["java","poo","coleções"],desc:"Sintaxe, POO e boas práticas em Java."},
+      {id:18,title:"Angular Essencial",provider:"Angular/Alura (conteúdos abertos)",category:"Programação",level:"Intermediário",duration:16,lang:"PT-BR",url:"https://www.alura.com.br/artigos",rating:4.5,tags:["angular","spa","componentes"],desc:"Componentes, serviços e roteamento."},
+      {id:19,title:"TypeScript Rápido",provider:"Rocketseat",category:"Programação",level:"Intermediário",duration:5,lang:"PT-BR",url:"https://www.rocketseat.com.br/",rating:4.6,tags:["ts","tipagem","node"],desc:"Types, interfaces e generics na prática."},
+      {id:20,title:"Pandas Avançado",provider:"DataCamp (free tracks)",category:"Dados",level:"Avançado",duration:18,lang:"PT-BR",url:"https://www.datacamp.com/",rating:4.4,tags:["pandas","otimização","merge"],desc:"Performance, merges complexos e time series."},
+      {id:21,title:"Noções de DevOps",provider:"Microsoft Learn",category:"Infra/Cloud",level:"Intermediário",duration:8,lang:"PT-BR",url:"https://learn.microsoft.com/",rating:4.5,tags:["devops","ci/cd","pipeline"],desc:"CI/CD, GitHub Actions e observabilidade."},
+      {id:22,title:"Kubernetes Básico",provider:"Killercoda/Labs",category:"Infra/Cloud",level:"Intermediário",duration:10,lang:"PT-BR",url:"https://killercoda.com/",rating:4.5,tags:["k8s","pods","services"],desc:"Conceitos essenciais, deployments e services."},
+      {id:23,title:"UI Acessível",provider:"W3C/WAI",category:"UX/UI",level:"Intermediário",duration:6,lang:"PT-BR",url:"https://www.w3.org/WAI/",rating:4.9,tags:["acessibilidade","wcag","aria"],desc:"Diretrizes WCAG e padrões ARIA."},
+      {id:24,title:"Introdução a Banco de Dados",provider:"UNIVESP",category:"Dados",level:"Iniciante",duration:12,lang:"PT-BR",url:"https://univesp.br/",rating:4.3,tags:["bd","modelagem","sql"],desc:"Modelagem, normalização e linguagem SQL."}
+    ];
+
+    const state = { q:"", cat:"", lvl:"", dur:"", sort:"relevance", page:1, perPage:12, favorites: loadFavs() };
+    const $ = sel => document.querySelector(sel);
+
+    function loadFavs(){ try { return JSON.parse(localStorage.getItem("favCourses")||"[]"); } catch { return [] } }
+    function saveFavs(){ localStorage.setItem("favCourses", JSON.stringify(state.favorites)); updateFavUI(); }
+    function isFav(id){ return state.favorites.includes(id) }
+    function toggleFav(id){ const i = state.favorites.indexOf(id); i>=0? state.favorites.splice(i,1): state.favorites.push(id); saveFavs(); render(); }
+
+    function badge(text){ return `<span class="badge rounded-pill text-bg-secondary">`+text+`</span>` }
+
+    function applyFilters(data){
+      const q = state.q.trim().toLowerCase();
+      const filtered = data.filter(c => {
+        const matchesQ = !q || [c.title,c.provider,(c.tags||[]).join(" ")].join(" ").toLowerCase().includes(q);
+        const matchesCat = !state.cat || c.category===state.cat;
+        const matchesLvl = !state.lvl || c.level===state.lvl;
+        const matchesDur = !state.dur || inDurRange(c.duration, state.dur);
+        return matchesQ && matchesCat && matchesLvl && matchesDur;
+      });
+      let sorted = [...filtered];
+      switch(state.sort){
+        case "title": sorted.sort((a,b)=>a.title.localeCompare(b.title)); break;
+        case "rating": sorted.sort((a,b)=>b.rating-a.rating); break;
+        case "duration": sorted.sort((a,b)=>a.duration-b.duration); break;
+        default:
+          sorted.sort((a,b)=> score(b,q) - score(a,q));
+      }
+      return sorted;
+    }
+
+    function score(c,q){
+      let s = (c.rating||0)*10;
+      if(q){ if(c.title.toLowerCase().includes(q)) s+=8; if((c.tags||[]).join(" ").toLowerCase().includes(q)) s+=4; }
+      if(isFav(c.id)) s+=5;
+      return s;
+    }
+
+    function inDurRange(h, range){
+      const [min,max] = range.split("-").map(Number);
+      return h>=min && h<=max;
+    }
+
+    function paginate(arr){
+      const start = (state.page-1)*state.perPage;
+      return arr.slice(start, start+state.perPage);
+    }
+
+    function render(){
+      const filtered = applyFilters(COURSES);
+      const total = filtered.length;
+      state.page = Math.min(state.page, Math.max(1, Math.ceil(total/state.perPage)) || 1);
+      const pageItems = paginate(filtered);
+
+      $("#resultsMeta").innerHTML = `<strong>${total}</strong> curso(s) encontrados${state.q?` para "${state.q}"`:''}. Página ${state.page} de ${Math.max(1, Math.ceil(total/state.perPage))}.`;
+
+      const pills = [];
+      if(state.q) pills.push(pill("q",`Busca: "${state.q}"`));
+      if(state.cat) pills.push(pill("cat", state.cat));
+      if(state.lvl) pills.push(pill("lvl", state.lvl));
+      if(state.dur) pills.push(pill("dur", `${state.dur.replace("-","–")}h`));
+      $("#activeFilters").innerHTML = pills.join("");
+
+      const cards = pageItems.map(c => card(c)).join("");
+      $("#grid").innerHTML = cards || `<div class='col-12'><div class='alert alert-warning'>Nenhum curso encontrado. Tente limpar os filtros.</div></div>`;
+
+      renderPager(total);
+      updateFavUI();
+      renderFavList();
+    }
+
+    function pill(key,label){
+      return `<span class="badge rounded-pill filter-pill px-3 py-2">`+label+` <button class='btn btn-sm btn-link link-light text-decoration-none' onclick='clearFilter("`+key+`")' aria-label='Remover filtro'><i class="bi bi-x"></i></button></span>`
+    }
+
+    function clearFilter(key){
+      state[key] = ""; state.page=1; syncControls(); render();
+    }
+
+    function card(c){
+      return `
+        <div class="col-12 col-md-6 col-lg-4">
+          <div class="card h-100">
+            <div class="card-body d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <h3 class="h5 mb-0">`+c.title+`</h3>
+                <button class="btn btn-sm ${isFav(c.id)?'btn-danger':'btn-outline-light'}" title="Favoritar" onclick="toggleFav(${c.id})"><i class="bi ${isFav(c.id)?'bi-heart-fill':'bi-heart'}"></i></button>
+              </div>
+              <p class="text-secondary small mb-2">`+c.provider+` · `+badge(c.category)+` `+badge(c.level)+`</p>
+              <p class="flex-grow-1">`+c.desc+`</p>
+              <div class="d-flex justify-content-between align-items-center mt-3">
+                <span class="small text-secondary"><i class="bi bi-clock"></i> `+c.duration+`h · <i class="bi bi-translate ms-2"></i> `+c.lang+` · <i class="bi bi-star-fill ms-2"></i> `+c.rating+`</span>
+                <div class="btn-group">
+                  <a href="`+c.url+`" target="_blank" rel="noopener" class="btn btn-primary btn-sm"><i class="bi bi-box-arrow-up-right"></i> Acessar</a>
+                  <button class="btn btn-outline-light btn-sm" onclick='openDetail(${c.id})'><i class="bi bi-info-circle"></i></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderPager(total){
+      const pages = Math.max(1, Math.ceil(total/state.perPage));
+      const items=[];
+      function li(disabled,active,label,page){
+        return `<li class="page-item ${disabled?'disabled':''} ${active?'active':''}"><button class="page-link" ${disabled?'tabindex="-1" aria-disabled="true"':''} onclick="gotoPage(${page})">`+label+`</button></li>`
+      }
+      items.push(li(state.page===1,false,"«",state.page-1));
+      for(let p=1;p<=pages;p++) items.push(li(false, p===state.page, p, p));
+      items.push(li(state.page===pages,false,"»",state.page+1));
+      $("#pager").innerHTML = items.join("");
+    }
+
+    function gotoPage(p){
+      const pages = Math.max(1, Math.ceil(applyFilters(COURSES).length/state.perPage));
+      state.page = Math.min(Math.max(1,p), pages); render();
+    }
+
+    function syncControls(){
+      $("#q").value = state.q; $("#cat").value = state.cat; $("#lvl").value = state.lvl; $("#dur").value = state.dur; $("#sort").value = state.sort;
+    }
+
+    function openDetail(id){
+      const c = COURSES.find(x=>x.id===id); if(!c) return;
+      $("#detailTitle").textContent = c.title;
+      $("#detailCat").textContent = c.category; $("#detailLvl").textContent = c.level;
+      $("#detailDesc").textContent = c.desc;
+      $("#detailMeta").textContent = `${c.provider} • ${c.duration}h • ${c.lang} • Avaliação ${c.rating}`;
+      $("#detailTags").innerHTML = (c.tags||[]).map(t=>badge("#"+t)).join(" ");
+      $("#detailLink").href = c.url;
+      const modal = new bootstrap.Modal(document.getElementById('detailModal'));
+      modal.show();
+    }
+
+    function updateFavUI(){
+      $("#favCount").textContent = state.favorites.length;
+    }
+
+    function renderFavList(){
+      const favs = COURSES.filter(c=>isFav(c.id));
+      $("#favList").innerHTML = favs.length? favs.map(c=>`
+        <div class='card'>
+          <div class='card-body d-flex justify-content-between align-items-start'>
+            <div>
+              <div class='fw-semibold mb-1'>${c.title}</div>
+              <div class='small text-secondary'>${c.provider}</div>
+            </div>
+            <div class='btn-group'>
+              <a class='btn btn-sm btn-primary' href='${c.url}' target='_blank'><i class='bi bi-box-arrow-up-right'></i></a>
+              <button class='btn btn-sm btn-outline-light' onclick='toggleFav(${c.id})'><i class='bi bi-trash'></i></button>
+            </div>
+          </div>
+        </div>`).join("") : `<p class='text-secondary'>Nenhum favorito ainda.</p>`;
+    }
+
+    function init(){
+      document.getElementById("apply").addEventListener('click', ()=>{ state.q = $("#q").value; state.cat = $("#cat").value; state.lvl = $("#lvl").value; state.dur = $("#dur").value; state.sort = $("#sort").value; state.page=1; render(); });
+      document.getElementById("clear").addEventListener('click', ()=>{ state.q=state.cat=state.lvl=state.dur=""; state.sort="relevance"; state.page=1; syncControls(); render(); });
+      document.getElementById("q").addEventListener('keydown', e=>{ if(e.key==='Enter'){ document.getElementById("apply").click(); }});
+      syncControls(); render();
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
